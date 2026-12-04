@@ -91,7 +91,7 @@ export default function AdminLayout({ children }) {
         <NavItem to="/admin/free-tours" label="Registrazioni" />
 
         <div style={styles.navGroup}>Partner</div>
-        <NavItem to="/admin/partner-requests" label="Richieste partner" badge={pendingPartnerCount} />
+        <NavItem to="/admin/partner-requests" label="Iscrizioni partner" badge={pendingPartnerCount} />
         <NavItem to="/admin/partners" label="Partner attivi" />
         <NavItem to="/admin/payouts" label="Commissioni" />
 

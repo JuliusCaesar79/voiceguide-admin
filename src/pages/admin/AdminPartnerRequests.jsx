@@ -12,7 +12,7 @@ export default function AdminPartnerRequests() {
   const navigate = useNavigate();
 
   const [rows, setRows] = useState([]);
-  const [statusFilter, setStatusFilter] = useState("PENDING");
+  const [statusFilter, setStatusFilter] = useState("APPROVED"); // dal 2026-12-04 le iscrizioni dal sito sono gia' approvate
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState("");
@@ -148,8 +148,14 @@ export default function AdminPartnerRequests() {
       : String(TIER_DEFAULT[tier] ?? 10);
 
   return (
-    <AdminLayout title="Richieste Partner">
+    <AdminLayout title="Iscrizioni partner">
       <div style={styles.wrap}>
+        <p style={{ margin: "0 0 14px", padding: "12px 14px", borderRadius: 12, background: "#FFF6DA", border: "1px solid #F3D27A", fontSize: 14, lineHeight: 1.5 }}>
+          Dal 4 dicembre 2026 chi si iscrive dal sito diventa <b>partner subito</b> (livello Base 10%) e riceve l'email di
+          benvenuto con codice, link e pannello partner. Qui trovi l'elenco delle iscrizioni; il partner vero e proprio lo
+          gestisci nella pagina <b>Partner</b>, dove puoi anche chiudere la collaborazione. Approva/Rifiuta servono solo per
+          eventuali vecchie richieste ancora in attesa.
+        </p>
         <div style={styles.topBar}>
           <div style={styles.filters}>
             <span style={styles.label}>Filtro stato</span>
@@ -158,9 +164,9 @@ export default function AdminPartnerRequests() {
               onChange={(e) => setStatusFilter(e.target.value)}
               style={styles.select}
             >
-              <option value="PENDING">PENDING</option>
-              <option value="APPROVED">APPROVED</option>
-              <option value="REJECTED">REJECTED</option>
+              <option value="APPROVED">Iscritti (attivi subito)</option>
+              <option value="PENDING">In attesa (vecchie richieste)</option>
+              <option value="REJECTED">Rifiutate</option>
             </select>
             <span style={{ ...styles.label, marginLeft: 8, opacity: 0.55 }}>
               (P:{counts.PENDING} A:{counts.APPROVED} R:{counts.REJECTED})
