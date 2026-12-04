@@ -24,3 +24,25 @@ input, select, textarea, button {
 #root {
   min-height: 100vh;
 }
+
+/* Tabelle admin sul telefono: ogni riga diventa una scheda (2026-12-04).
+   Le etichette arrivano da useResponsiveTables (data-label). */
+@media (max-width: 760px) {
+  table.vg-rtable { min-width: 0 !important; width: 100% !important; border-collapse: separate !important; }
+  table.vg-rtable thead { display: none; }
+  table.vg-rtable, table.vg-rtable tbody, table.vg-rtable tr { display: block; width: 100%; }
+  table.vg-rtable tr {
+    background: #fff; border: 1px solid rgba(20, 22, 27, 0.10); border-radius: 14px;
+    padding: 6px 14px; margin: 0 0 10px; box-shadow: 0 4px 14px rgba(20, 22, 27, 0.04);
+  }
+  table.vg-rtable td {
+    display: flex !important; justify-content: space-between; align-items: flex-start; gap: 14px;
+    padding: 8px 0 !important; border: 0 !important; border-bottom: 1px solid rgba(20, 22, 27, 0.06) !important;
+    text-align: right !important; white-space: normal !important; overflow-wrap: anywhere; word-break: break-word; font-size: 14px;
+  }
+  table.vg-rtable td:last-child { border-bottom: 0 !important; }
+  table.vg-rtable td::before {
+    content: attr(data-label); flex: 0 0 38%; text-align: left; font-weight: 600; color: #6B6F78; font-size: 13px;
+  }
+  table.vg-rtable td > div { justify-content: flex-end; }
+}

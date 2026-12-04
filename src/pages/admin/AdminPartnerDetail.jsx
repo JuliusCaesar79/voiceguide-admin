@@ -4,6 +4,7 @@ import { useParams } from "react-router-dom";
 import AdminLayout from "../../components/admin/AdminLayout";
 import apiClient from "../../api/client";
 import { colors } from "../../theme/adminTheme";
+import { itDate } from "../../utils/dates";
 
 export default function AdminPartnerDetail() {
   const { id } = useParams();
@@ -537,7 +538,7 @@ export default function AdminPartnerDetail() {
                         )}
                         {p.refunded ? <span style={{ marginLeft: 6, fontSize: 12, color: colors.dangerSoft }}>rimborsata</span> : null}
                       </Td>
-                      <Td>{p.created_at}</Td>
+                      <Td>{itDate(p.created_at)}</Td>
                       <Td>{p.note || "-"}</Td>
                     </tr>
                   ))}
@@ -684,7 +685,7 @@ export default function AdminPartnerDetail() {
                     <tr key={p.id}>
                       <Td>{p.id}</Td>
                       <Td>{formatEuro(p.amount)}</Td>
-                      <Td>{p.created_at}</Td>
+                      <Td>{itDate(p.created_at)}</Td>
                       <Td>{p.note || "-"}</Td>
                     </tr>
                   ))}

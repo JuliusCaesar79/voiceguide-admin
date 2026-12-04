@@ -68,7 +68,7 @@ export default function AdminPayouts() {
             border: `1px solid ${colors.borderSoft}`,
           }}
         >
-          <h1 style={{ fontSize: "1.5rem", margin: 0 }}>Payout Partner</h1>
+          <h1 style={{ fontSize: "1.5rem", margin: 0 }}>Commissioni partner</h1>
           <p
             style={{
               opacity: 0.82,
@@ -78,7 +78,7 @@ export default function AdminPayouts() {
               color: colors.textSoft,
             }}
           >
-            Vista riepilogativa dei payout per ogni partner: totale generato
+            Riepilogo delle commissioni per ogni partner: totale generato
             dagli ordini, totale pagato e saldo residuo da corrispondere.
           </p>
         </div>
@@ -190,7 +190,7 @@ export default function AdminPayouts() {
                 <thead>
                   <tr>
                     <Th>Partner</Th>
-                    <Th>Referral</Th>
+                    <Th>Codice</Th>
                     <Th>Totale generato</Th>
                     <Th>Totale pagato</Th>
                     <Th>Saldo da pagare</Th>

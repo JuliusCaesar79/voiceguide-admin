@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import useResponsiveTables from "./useResponsiveTables";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import logoVGAirlink from "../../assets/logo-voiceguide-airlink-trasparente.png";
 import { colors, fontFamily } from "../../theme/adminTheme";
@@ -8,6 +9,8 @@ import apiClient from "../../api/client"; // badge count
 // "Richieste prova" compare solo se ce ne sono in attesa (la vecchia pagina
 // trial del sito non esiste più: ora c'è la registrazione con 3 tour gratis).
 export default function AdminLayout({ children }) {
+  const mainRef = useRef(null);
+  useResponsiveTables(mainRef);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -145,7 +148,7 @@ export default function AdminLayout({ children }) {
         </>
       ) : null}
 
-      <main style={isMobile ? styles.mainMobile : styles.main}>{children}</main>
+      <main ref={mainRef} style={isMobile ? styles.mainMobile : styles.main}>{children}</main>
     </div>
   );
 }

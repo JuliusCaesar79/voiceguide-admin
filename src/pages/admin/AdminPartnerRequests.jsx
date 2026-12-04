@@ -5,6 +5,7 @@ import apiClient from "../../api/client";
 import { colors } from "../../theme/adminTheme";
 import Modal from "../../components/admin/Modal";
 import { modalButtonStyles } from "../../components/admin/modalStyles";
+import { itDateTime } from "../../utils/dates";
 
 const TIER_DEFAULT = { BASE: 10, PRO: 20, ELITE: 30, SENIOR: 40 }; // programma 2026-12
 
@@ -151,10 +152,8 @@ export default function AdminPartnerRequests() {
     <AdminLayout title="Iscrizioni partner">
       <div style={styles.wrap}>
         <p style={{ margin: "0 0 14px", padding: "12px 14px", borderRadius: 12, background: "#FFF6DA", border: "1px solid #F3D27A", fontSize: 14, lineHeight: 1.5 }}>
-          Dal 4 dicembre 2026 chi si iscrive dal sito diventa <b>partner subito</b> (livello Base 10%) e riceve l'email di
-          benvenuto con codice, link e pannello partner. Qui trovi l'elenco delle iscrizioni; il partner vero e proprio lo
-          gestisci nella pagina <b>Partner</b>, dove puoi anche chiudere la collaborazione. Approva/Rifiuta servono solo per
-          eventuali vecchie richieste ancora in attesa.
+          Chi si iscrive dal sito è <b>partner subito</b> (Base 10%) e riceve l'email di benvenuto. Per livello,
+          commissioni e chiusura vai su <b>Partner attivi</b>.
         </p>
         <div style={styles.topBar}>
           <div style={styles.filters}>
@@ -201,11 +200,9 @@ export default function AdminPartnerRequests() {
                 <div>
                   <div style={styles.name}>{r.name || "—"}</div>
                   <div style={styles.meta}>
-                    <span style={styles.badge}>{r.status}</span>
-                    {r.partner_tier && (
-                      <span style={styles.badgeSoft}>
-                        Tier richiesto: {r.partner_tier}
-                      </span>
+                    <span style={styles.badge}>{{ APPROVED: "Iscritto", PENDING: "In attesa", REJECTED: "Rifiutato" }[r.status] || r.status}</span>
+                    {r.status === "PENDING" && r.partner_tier && (
+                      <span style={styles.badgeSoft}>Livello richiesto: {r.partner_tier}</span>
                     )}
                   </div>
                 </div>
@@ -224,7 +221,7 @@ export default function AdminPartnerRequests() {
                   <div>
                     <div style={styles.k}>Creato</div>
                     <div style={styles.v}>
-                      {String(r.created_at).replace("T", " ").slice(0, 19)}
+                      {itDateTime(r.created_at)}
                     </div>
                   </div>
                 )}
@@ -238,6 +235,7 @@ export default function AdminPartnerRequests() {
                 </div>
               )}
 
+              {r.status === "PENDING" && (
               <div style={styles.buttons}>
                 <button
                   disabled={r.status !== "PENDING" || busyId === r.id}
@@ -255,6 +253,7 @@ export default function AdminPartnerRequests() {
                   {busyId === r.id ? "..." : "Rifiuta"}
                 </button>
               </div>
+              )}
             </div>
           ))}
 

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import AdminLayout from "../../components/admin/AdminLayout";
 import apiClient from "../../api/client";
 import { colors } from "../../theme/adminTheme";
+import { itDateTime } from "../../utils/dates";
 
 export default function AdminOrders() {
   const [orders, setOrders] = useState([]);
@@ -282,7 +283,7 @@ export default function AdminOrders() {
                     return (
                       <tr key={o.id}>
                         <Td>{o.id}</Td>
-                        <Td>{o.created_at}</Td>
+                        <Td>{itDateTime(o.created_at)}</Td>
 
                         <Td>
                           <div
@@ -800,7 +801,7 @@ function OrderDetailModal({ open, order, onClose }) {
                 safe(o.payment_status || "—"),
                 o.payment_status === "PAID" ? "ok" : "neutral"
               )}{" "}
-              {o.created_at ? `• ${safe(o.created_at)}` : ""}
+              {o.created_at ? `• ${itDateTime(o.created_at)}` : ""}
             </div>
           </div>
 
