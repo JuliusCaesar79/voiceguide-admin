@@ -6,7 +6,7 @@ import { colors } from "../../theme/adminTheme";
 import Modal from "../../components/admin/Modal";
 import { modalButtonStyles } from "../../components/admin/modalStyles";
 
-const TIER_DEFAULT = { BASE: 10, PRO: 15, ELITE: 20 };
+const TIER_DEFAULT = { BASE: 10, PRO: 20, ELITE: 30, SENIOR: 40 }; // programma 2026-12
 
 export default function AdminPartnerRequests() {
   const navigate = useNavigate();
@@ -275,8 +275,8 @@ export default function AdminPartnerRequests() {
                   style={styles.modalSelect}
                 >
                   <option value="BASE">BASE (10%)</option>
-                  <option value="PRO">PRO (15%)</option>
-                  <option value="ELITE">ELITE (20%)</option>
+                  <option value="PRO">PRO (20%)</option>
+                  <option value="ELITE">ELITE (30%)</option>
                 </select>
               </div>
 

@@ -110,7 +110,7 @@ export default function AdminPartnerDetail() {
   }, [id]);
 
   const totalCommissioni = Array.isArray(payouts)
-    ? payouts.reduce((sum, p) => sum + (Number(p.amount) || 0), 0)
+    ? payouts.reduce((sum, p) => sum + (p.refunded ? 0 : Number(p.amount) || 0), 0) // vendite rimborsate escluse
     : 0;
 
   const totalPagamenti = Array.isArray(payments)
@@ -264,8 +264,15 @@ export default function AdminPartnerDetail() {
                   color: colors.textSoft,
                 }}
               >
-                Email: {partner.email} | Commissione: {partner.commission_pct}%
+                Email: {partner.email} | Livello: {String(partner.partner_type || "BASE")} | Commissione:{" "}
+                {Number(partner.commission_pct ?? 0).toLocaleString("it-IT")}% | Licenze vendute (12 mesi):{" "}
+                {partner.licences_sold_12m ?? 0} | Lingua: {String(partner.language || "—").toUpperCase()}
               </p>
+              {partner.notes ? (
+                <p style={{ whiteSpace: "pre-line", fontSize: "0.85rem", color: colors.textSoft, margin: "0 0 12px" }}>
+                  <b>Note:</b> {partner.notes}
+                </p>
+              ) : null}
 
               {/* ✅ Referral code (visibile + copia) */}
               <div
@@ -277,9 +284,7 @@ export default function AdminPartnerDetail() {
                   marginBottom: "14px",
                 }}
               >
-                <div style={{ opacity: 0.72, color: colors.textSoft, fontSize: "0.85rem" }}>
-                  Referral code
-                </div>
+                <div style={{ opacity: 0.72, color: colors.textSoft, fontSize: "0.85rem" }}>Codice partner</div>
 
                 <div
                   style={{
@@ -308,7 +313,7 @@ export default function AdminPartnerDetail() {
                     opacity: referralCode ? 1 : 0.55,
                     cursor: referralCode ? "pointer" : "default",
                   }}
-                  title={referralCode ? "Copia referral code" : "Referral code non disponibile"}
+                  title={referralCode ? "Copia codice partner" : "Codice partner non disponibile"}
                 >
                   📋 Copia
                 </button>
@@ -338,7 +343,7 @@ export default function AdminPartnerDetail() {
                   <div style={{ opacity: 0.65, color: colors.textSoft }}>
                     Creato il
                   </div>
-                  <div>{partner.created_at}</div>
+                  <div>{partner.created_at ? new Date(partner.created_at).toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" }) : "—"}</div>
                 </div>
 
                 <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
@@ -522,7 +527,16 @@ export default function AdminPartnerDetail() {
                     <tr key={p.id}>
                       <Td>{p.id}</Td>
                       <Td>{p.order_id}</Td>
-                      <Td>{formatEuro(p.amount)}</Td>
+                      <Td>
+                        {p.refunded ? (
+                          <span style={{ textDecoration: "line-through", opacity: 0.6 }} title="Vendita rimborsata: commissione non dovuta">
+                            {formatEuro(p.amount)}
+                          </span>
+                        ) : (
+                          formatEuro(p.amount)
+                        )}
+                        {p.refunded ? <span style={{ marginLeft: 6, fontSize: 12, color: colors.dangerSoft }}>rimborsata</span> : null}
+                      </Td>
                       <Td>{p.created_at}</Td>
                       <Td>{p.note || "-"}</Td>
                     </tr>

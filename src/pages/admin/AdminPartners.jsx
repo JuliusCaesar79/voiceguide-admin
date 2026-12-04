@@ -6,7 +6,11 @@ import { colors } from "../../theme/adminTheme";
 import Modal from "../../components/admin/Modal";
 import { modalButtonStyles, modalFieldStyles } from "../../components/admin/modalStyles";
 
-const TIER_DEFAULT = { BASE: 10, PRO: 15, ELITE: 20 };
+// Programma partner 2026-12: 4 livelli automatici (sale da solo, non scende mai)
+const TIER_DEFAULT = { BASE: 10, PRO: 20, ELITE: 30, SENIOR: 40 };
+const TIER_MIN = { BASE: 0, PRO: 25, ELITE: 100, SENIOR: 300 };
+const TIER_ORDER = ["BASE", "PRO", "ELITE", "SENIOR"];
+const nice = (t) => t.charAt(0) + t.slice(1).toLowerCase();
 
 export default function AdminPartners() {
   const navigate = useNavigate();
@@ -65,8 +69,8 @@ export default function AdminPartners() {
     if (!v) return "—";
     const s = String(v);
     // Se arriva ISO: 2025-12-21T12:34:56...
-    if (s.includes("T")) return s.replace("T", " ").slice(0, 19);
-    return s;
+    const d = new Date(s);
+    return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString("it-IT", { day: "numeric", month: "short", year: "numeric" });
   };
 
   const apiErrorMsg = (e, fallback) =>
@@ -86,6 +90,7 @@ export default function AdminPartners() {
       partner,
       tier: TIER_DEFAULT[currentTier] ? currentTier : "BASE",
       commissionOverride: "",
+      notify: true,
     });
   };
 
@@ -99,7 +104,7 @@ export default function AdminPartners() {
     setTierError("");
 
     const newTier = tierDialog.tier;
-    const params = { tier: newTier };
+    const params = { tier: newTier, notify: tierDialog.notify };
 
     if (tierDialog.commissionOverride.trim() !== "") {
       const val = Number(tierDialog.commissionOverride.replace(",", "."));
@@ -114,12 +119,12 @@ export default function AdminPartners() {
     setBusyId(partnerId);
     try {
       await apiClient.patch(`/admin/partners/${partnerId}/tier`, null, { params });
-      setOk(`Tier aggiornato a ${newTier}.`);
+      setOk(`Livello di ${tierDialog.partner.name} cambiato in ${nice(newTier)}.`);
       closeTierDialog();
       await fetchPartners();
     } catch (e) {
       console.error(e);
-      setTierError(apiErrorMsg(e, "Errore aggiornamento tier."));
+      setTierError(apiErrorMsg(e, "Errore nel cambio di livello."));
     } finally {
       setBusyId(null);
     }
@@ -198,6 +203,14 @@ export default function AdminPartners() {
         background: "rgba(59,130,246,0.10)",
       };
     }
+    if (t === "SENIOR") {
+      return {
+        ...base,
+        border: "1px solid rgba(20,22,27,0.35)",
+        background: "#14161B",
+        color: "#FFC226",
+      };
+    }
     if (t === "ELITE") {
       return {
         ...base,
@@ -227,7 +240,7 @@ export default function AdminPartners() {
             <div>
               <h1 style={{ fontSize: "1.6rem", margin: 0 }}>Partner</h1>
               <p style={styles.sub}>
-                Gestione partner VoiceGuide AirLink: tier, commissioni, attivazione e chiusura collaborazione.
+                Il livello sale da solo con le licenze vendute negli ultimi 12 mesi (Pro da 25, Elite da 100, Senior da 300) e non scende mai da solo. Con «Cambia livello» puoi promuovere a mano un partner meritevole: la promozione resta finché non la cambi tu.
               </p>
               <div style={{ marginTop: 8, display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <span style={styles.chip}>Tot: {totals.total}</span>
@@ -274,8 +287,9 @@ export default function AdminPartners() {
                   <Th>ID</Th>
                   <Th>Nome</Th>
                   <Th>Email</Th>
-                  <Th>Tier</Th>
+                  <Th>Livello</Th>
                   <Th>Commissione</Th>
+                  <Th>Licenze 12 mesi</Th>
                   <Th>Stato</Th>
                   <Th>Creato</Th>
                   <Th>Azioni</Th>
@@ -293,10 +307,13 @@ export default function AdminPartners() {
                         <span style={tierBadgeStyle(t)}>{t}</span>
                       </Td>
                       <Td>
-                        {String(p.commission_pct ?? "—")}%{" "}
-                        <span style={{ opacity: 0.6, fontSize: 12 }}>
-                          (def {TIER_DEFAULT[t] ?? 10}%)
-                        </span>
+                        {Number(p.commission_pct ?? 0).toLocaleString("it-IT")}%
+                        {Number(p.commission_pct) !== TIER_DEFAULT[t] ? (
+                          <span style={{ opacity: 0.6, fontSize: 12 }}> (personalizzata)</span>
+                        ) : null}
+                      </Td>
+                      <Td>
+                        <LicencesCell p={p} t={t} />
                       </Td>
                       <Td>
                         <span style={activeBadgeStyle(!!p.is_active)}>
@@ -310,9 +327,9 @@ export default function AdminPartners() {
                             style={styles.btnMini}
                             disabled={busyId === p.id}
                             onClick={() => onChangeTier(p)}
-                            title="Promuovi / Declassa"
+                            title="Promuovi o cambia livello a mano"
                           >
-                            {busyId === p.id ? "..." : "Tier"}
+                            {busyId === p.id ? "..." : "Cambia livello"}
                           </button>
 
                           <button
@@ -345,27 +362,34 @@ export default function AdminPartners() {
         <Modal
           open={Boolean(tierDialog)}
           onClose={closeTierDialog}
-          title="Modifica tier partner"
+          title="Cambia livello partner"
           subtitle={tierDialog?.partner ? `${tierDialog.partner.name} — ${tierDialog.partner.email}` : ""}
         >
           {tierDialog && (
             <div style={{ display: "flex", flexDirection: "column", gap: 12, marginTop: 14 }}>
               <div>
-                <label style={modalFieldStyles.label}>Tier</label>
+                <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: colors.textSoft }}>
+                  Adesso: <b>{nice(String(tierDialog.partner.partner_type || "BASE").toUpperCase())}</b> ·{" "}
+                  {tierDialog.partner.licences_sold_12m ?? 0} licenze vendute negli ultimi 12 mesi. Il livello scelto a mano
+                  resta: se poi il partner raggiunge da solo un livello più alto, sale comunque.
+                </p>
+                <label style={{ ...modalFieldStyles.label, marginTop: 10 }}>Nuovo livello</label>
                 <select
                   value={tierDialog.tier}
                   onChange={(e) => setTierDialog({ ...tierDialog, tier: e.target.value })}
                   style={modalFieldStyles.input}
                 >
-                  <option value="BASE">BASE (10%)</option>
-                  <option value="PRO">PRO (15%)</option>
-                  <option value="ELITE">ELITE (20%)</option>
+                  {TIER_ORDER.map((k) => (
+                    <option key={k} value={k}>
+                      {nice(k)} — {TIER_DEFAULT[k]}% (in automatico da {TIER_MIN[k]} licenze)
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div>
                 <label style={modalFieldStyles.label}>
-                  Commissione override % (opzionale)
+                  Commissione personalizzata % (facoltativa, di solito lasciala vuota)
                 </label>
                 <input
                   value={tierDialog.commissionOverride}
@@ -376,6 +400,15 @@ export default function AdminPartners() {
                   style={modalFieldStyles.input}
                 />
               </div>
+
+              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 14 }}>
+                <input
+                  type="checkbox"
+                  checked={tierDialog.notify}
+                  onChange={(e) => setTierDialog({ ...tierDialog, notify: e.target.checked })}
+                />
+                Avvisa il partner via email (nella sua lingua)
+              </label>
 
               {tierError && (
                 <p style={{ margin: 0, fontSize: "0.85rem", color: colors.dangerSoft }}>
@@ -462,6 +495,21 @@ export default function AdminPartners() {
         </Modal>
       </div>
     </AdminLayout>
+  );
+}
+
+// Licenze vendute negli ultimi 12 mesi e quante ne mancano al livello successivo
+function LicencesCell({ p, t }) {
+  const sold = Number(p.licences_sold_12m ?? 0);
+  const idx = TIER_ORDER.indexOf(t);
+  const next = TIER_ORDER[idx + 1];
+  const autoIdx = TIER_ORDER.indexOf(String(p.auto_level || "BASE"));
+  return (
+    <div style={{ fontSize: 13, lineHeight: 1.4 }}>
+      <b>{sold}</b>
+      {next ? <div style={{ opacity: 0.65 }}>{Math.max(0, TIER_MIN[next] - sold)} a {nice(next)}</div> : <div style={{ opacity: 0.65 }}>livello massimo</div>}
+      {idx > autoIdx ? <div style={{ opacity: 0.65 }}>promosso a mano</div> : null}
+    </div>
   );
 }
 
