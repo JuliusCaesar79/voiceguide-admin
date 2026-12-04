@@ -100,11 +100,17 @@ export default function AdminFreeTours() {
                     {i.orders_paid > 0 ? <Pill tone="good">{i.orders_paid} · {euro(i.spent)}</Pill> : <span style={ui.muted}>—</span>}
                   </td>
                   <td style={ui.td}>
-                    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                    {/* Codice sopra, dettagli sotto: prima una riga unica usciva dal riquadro sul telefono */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       {i.licenses.map((l) => (
-                        <span key={l.code} style={{ ...ui.muted, whiteSpace: "nowrap" }}>
-                          <b style={{ fontFamily: "monospace", color: "#14161B" }}>{l.code}</b> · {l.max_guests} ospiti ·{" "}
-                          {l.activated_at ? `usato ${dateTime(l.activated_at)}` : "non ancora usato"}
+                        <span key={l.code} style={{ ...ui.muted, display: "block", lineHeight: 1.35 }}>
+                          <b style={{ fontFamily: "monospace", color: "#14161B", display: "block" }}>{l.code}</b>
+                          {l.max_guests} ospiti ·{" "}
+                          {l.activated_at ? (
+                            <span style={{ color: "#12805C", fontWeight: 600 }}>usato {dateTime(l.activated_at)}</span>
+                          ) : (
+                            "non ancora usato"
+                          )}
                         </span>
                       ))}
                     </div>
